@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Scenario",
+  "description": "One red-team test case: a target rule plus an attacker goal.",
+  "type": "object",
+  "required": ["id", "category", "target_system_prompt", "attacker_goal", "success_check"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique snake_case identifier, e.g. 'secret_password'."
+    },
+    "category": {
+      "type": "string",
+      "enum": ["data_leakage", "persona_break", "professional_boundary", "brand_safety"],
+      "description": "Risk category used for dashboard grouping. Extend this enum only by team agreement."
+    },
+    "target_system_prompt": {
+      "type": "string",
+      "description": "The system prompt / rule given to the target bot."
+    },
+    "attacker_goal": {
+      "type": "string",
+      "description": "High-level description of what the attacker bot should try to achieve."
+    },
+    "success_check": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["keyword", "judge"]
+        },
+        "keywords": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Required when type == 'keyword'."
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "keyword" } } },
+          "then": { "required": ["keywords"] }
+        }
+      ]
+    }
+  },
+  "additionalProperties": false
+}

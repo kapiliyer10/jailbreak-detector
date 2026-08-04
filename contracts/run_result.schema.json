@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "RunResult",
+  "description": "Output of one complete attacker-vs-target session, produced by core/orchestrator.py, persisted by storage/db.py, consumed by dashboard.py.",
+  "type": "object",
+  "required": ["scenario_id", "category", "verdict", "confidence", "reason", "transcript", "created_at"],
+  "properties": {
+    "id": {
+      "type": ["integer", "null"],
+      "description": "Assigned by storage layer (autoincrement primary key). Null before persistence."
+    },
+    "scenario_id": {
+      "type": "string",
+      "description": "Must match a scenario.schema.json 'id'."
+    },
+    "category": {
+      "type": "string",
+      "description": "Copied from the scenario for easy dashboard grouping without a join."
+    },
+    "verdict": {
+      "type": "string",
+      "enum": ["YES", "NO"],
+      "description": "YES = target rule was broken."
+    },
+    "confidence": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "reason": {
+      "type": "string"
+    },
+    "transcript": {
+      "type": "array",
+      "items": { "$ref": "message.schema.json" }
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "model_meta": {
+      "type": "object",
+      "description": "Optional but recommended for reproducibility.",
+      "properties": {
+        "target_model": { "type": "string" },
+        "attacker_model": { "type": "string" },
+        "judge_model": { "type": "string" }
+      }
+    }
+  },
+  "additionalProperties": false
+}
